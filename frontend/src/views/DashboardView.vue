@@ -6,6 +6,7 @@ import TrendChart from '@/components/dashboard/TrendChart.vue'
 import RegionChart from '@/components/dashboard/RegionChart.vue'
 import HeatMap from '@/components/dashboard/HeatMap.vue'
 import SterilizationChart from '@/components/dashboard/SterilizationChart.vue'
+import PredictionPanel from '@/components/dashboard/PredictionPanel.vue'
 import { useDashboardStore } from '@/stores/dashboard'
 
 const store = useDashboardStore()
@@ -106,6 +107,9 @@ const breedData = computed(() => {
         <HeatMap v-if="store.data" :locations="store.data.top_locations" />
       </div>
     </div>
+
+    <!-- 未来繁衍趋势预测 -->
+    <PredictionPanel />
 
     <!-- 品种分布 -->
     <div class="card p-6">

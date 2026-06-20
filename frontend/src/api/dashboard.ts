@@ -1,5 +1,5 @@
 import request from './index'
-import type { DashboardResponse, CatListResponse } from '@/types'
+import type { DashboardResponse, CatListResponse, PredictionRequest, PredictionResponse } from '@/types'
 
 export const dashboardApi = {
   overview() {
@@ -14,5 +14,9 @@ export const dashboardApi = {
     location?: string
   }) {
     return request.get<any, CatListResponse>('/dashboard/cats', { params })
+  },
+
+  predict(data: PredictionRequest) {
+    return request.post<any, PredictionResponse>('/dashboard/predict', data)
   },
 }

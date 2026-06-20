@@ -131,6 +131,54 @@ export interface CatListResponse {
   data: CatRecord[]
 }
 
+// ============ 繁衍趋势预测相关类型 ============
+export interface PredictionRequest {
+  sterilization_rate: number
+  food_amount_kg: number
+}
+
+export interface AgeStructure {
+  kitten: number
+  young: number
+  adult: number
+  senior: number
+  unknown: number
+}
+
+export interface HistoricalCoefficients {
+  total_cats: number
+  stray_base: number
+  historical_sterilization_rate: number
+  breeding_age_ratio: number
+  health_ratio: number
+  rescue_rate: number
+  age_structure: AgeStructure
+}
+
+export interface PredictionInputs {
+  sterilization_rate: number
+  food_amount_kg: number
+}
+
+export interface PredictionResult {
+  current_stray_base: number
+  predicted_count: number
+  annual_births: number
+  annual_deaths: number
+  death_rate: number
+  carrying_factor: number
+  food_demand_kg: number
+  food_supply_ratio: number
+  growth_rate: number
+  net_change: number
+}
+
+export interface PredictionResponse {
+  historical_coefficients: HistoricalCoefficients
+  inputs: PredictionInputs
+  prediction: PredictionResult
+}
+
 // ============ 路线优化相关类型 ============
 export interface RescuePoint {
   id: number

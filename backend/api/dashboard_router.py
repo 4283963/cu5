@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional
 from data.database import get_db
-from schemas.dashboard import DashboardResponse, CatListResponse
+from schemas.dashboard import DashboardResponse, CatListResponse, PredictionRequest, PredictionResponse
 from services.dashboard_service import dashboard_service
 
 router = APIRouter(prefix="/api/dashboard", tags=["仪表盘"])
@@ -13,6 +13,18 @@ async def get_dashboard_overview(
     db: AsyncSession = Depends(get_db)
 ):
     return await dashboard_service.get_dashboard_data(db)
+
+
+@router.post("/predict", response_model=PredictionResponse)
+async def predict_population(
+    req: PredictionRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    return await dashboard_service.predict_population(
+        db,
+        sterilization_rate=req.sterilization_rate,
+        food_amount_kg=req.food_amount_kg,
+    )
 
 
 @router.get("/cats", response_model=CatListResponse)

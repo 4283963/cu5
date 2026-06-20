@@ -4,12 +4,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from data.models import CatRecord
 from algorithms.metrics_calculator import MetricsCalculator
+from algorithms.prediction_algorithm import PopulationPredictor
 from services.data_processor import data_processor
-
 
 class DashboardService:
     def __init__(self, metrics: Optional[MetricsCalculator] = None):
         self.metrics = metrics or MetricsCalculator()
+        self.predictor = PopulationPredictor()
 
     async def get_all_cats_df(self, db: AsyncSession) -> pd.DataFrame:
         result = await db.execute(select(CatRecord))
@@ -123,6 +124,15 @@ class DashboardService:
             imported += 1
         await db.commit()
         return imported
+
+    async def predict_population(
+        self,
+        db: AsyncSession,
+        sterilization_rate: float,
+        food_amount_kg: float,
+    ) -> Dict[str, Any]:
+        df = await self.get_all_cats_df(db)
+        return self.predictor.predict(df, sterilization_rate, food_amount_kg)
 
 
 dashboard_service = DashboardService()

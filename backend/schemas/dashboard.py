@@ -1,5 +1,5 @@
-from pydantic import BaseModel
-from typing import List, Dict, Optional
+from pydantic import BaseModel, Field
+from typing import List, Dict, Optional, Any
 from datetime import datetime
 
 
@@ -75,3 +75,50 @@ class CatListResponse(BaseModel):
     page: int
     page_size: int
     data: List[CatRecordResponse]
+
+
+class PredictionRequest(BaseModel):
+    sterilization_rate: float = Field(..., ge=0.0, le=1.0, description="预计绝育比例 (0-1)")
+    food_amount_kg: float = Field(..., ge=0.0, description="区域投放猫粮总量 (kg)")
+
+
+class AgeStructure(BaseModel):
+    kitten: int
+    young: int
+    adult: int
+    senior: int
+    unknown: int
+
+
+class HistoricalCoefficients(BaseModel):
+    total_cats: int
+    stray_base: int
+    historical_sterilization_rate: float
+    breeding_age_ratio: float
+    health_ratio: float
+    rescue_rate: float
+    age_structure: AgeStructure
+
+
+class PredictionInputs(BaseModel):
+    sterilization_rate: float
+    food_amount_kg: float
+
+
+class PredictionResult(BaseModel):
+    current_stray_base: int
+    predicted_count: int
+    annual_births: int
+    annual_deaths: int
+    death_rate: float
+    carrying_factor: float
+    food_demand_kg: float
+    food_supply_ratio: float
+    growth_rate: float
+    net_change: int
+
+
+class PredictionResponse(BaseModel):
+    historical_coefficients: HistoricalCoefficients
+    inputs: PredictionInputs
+    prediction: PredictionResult
