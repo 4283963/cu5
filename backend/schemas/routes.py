@@ -62,6 +62,7 @@ class OptimizedRouteResponse(BaseModel):
     optimized: bool = True
     duplicate_coverage: float
     detour_ratio: float
+    original_points: List[RoutePoint] = Field(default_factory=list)
     ordered_points: List[RoutePoint]
     legs: List[RouteLeg]
     warnings: List[str] = Field(default_factory=list)
@@ -97,3 +98,24 @@ class RouteResponse(BaseModel):
 class RouteListResponse(BaseModel):
     total: int
     routes: List[RouteResponse]
+
+
+class RouteComparison(BaseModel):
+    id: int
+    route_id: int
+    route_name: Optional[str] = None
+    total_distance: float
+    total_duration: float
+    point_count: int
+    optimized: bool
+    duplicate_coverage: float
+    detour_ratio: float
+    efficiency_score: float
+    route_data: Optional[str] = None
+    created_at: datetime
+
+
+class RouteCompareResponse(BaseModel):
+    route_a: RouteComparison
+    route_b: RouteComparison
+    metrics: List[dict]

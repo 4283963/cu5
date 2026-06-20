@@ -6,6 +6,7 @@ import type {
   RouteItem,
   OptimizedRoute,
   RouteOptimizeRequest,
+  RouteCompareResponse,
 } from '@/types'
 
 export const useRoutesStore = defineStore('routes', () => {
@@ -13,6 +14,8 @@ export const useRoutesStore = defineStore('routes', () => {
   const routes = ref<RouteItem[]>([])
   const routesTotal = ref(0)
   const optimized = ref<OptimizedRoute | null>(null)
+  const compareResult = ref<RouteCompareResponse | null>(null)
+  const compareLoading = ref(false)
   const loading = ref(false)
   const errorMessage = ref('')
 
@@ -49,12 +52,31 @@ export const useRoutesStore = defineStore('routes', () => {
     errorMessage.value = ''
     try {
       optimized.value = await routesApi.optimize(req)
+      compareResult.value = null
     } catch (e) {
       errorMessage.value = (e as Error).message
       throw e
     } finally {
       loading.value = false
     }
+  }
+
+  async function compareRoutes(routeA: number, routeB: number) {
+    compareLoading.value = true
+    errorMessage.value = ''
+    try {
+      compareResult.value = await routesApi.compareRoutes(routeA, routeB)
+    } catch (e) {
+      errorMessage.value = (e as Error).message
+      compareResult.value = null
+      throw e
+    } finally {
+      compareLoading.value = false
+    }
+  }
+
+  function clearCompare() {
+    compareResult.value = null
   }
 
   async function deleteRoute(id: number) {
@@ -67,6 +89,8 @@ export const useRoutesStore = defineStore('routes', () => {
     routes,
     routesTotal,
     optimized,
+    compareResult,
+    compareLoading,
     loading,
     errorMessage,
     fetchPoints,
@@ -74,6 +98,8 @@ export const useRoutesStore = defineStore('routes', () => {
     deletePoint,
     fetchRoutes,
     optimizeRoute,
+    compareRoutes,
+    clearCompare,
     deleteRoute,
   }
 })

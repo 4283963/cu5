@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 import random
 import os
+import json
 from datetime import datetime, timedelta
 
 
@@ -100,7 +101,7 @@ def save_sample_data(output_dir: str = None):
 
 
 async def seed_database(db):
-    from data.models import CatRecord, RescuePoint
+    from data.models import CatRecord, RescuePoint, RescueRoute
     from sqlalchemy import select, func
 
     count_result = await db.execute(select(func.count(CatRecord.id)))
@@ -112,19 +113,19 @@ async def seed_database(db):
             if pd.notna(row["discovered_date"]):
                 discovered = pd.to_datetime(row["discovered_date"]).to_pydatetime()
             cat = CatRecord(
-                cat_id=row["cat_id"],
-                name=row["name"],
-                location=row["location"],
-                latitude=float(row["latitude"]),
-                longitude=float(row["longitude"]),
-                health_status=row["health_status"],
-                age=row["age"],
-                gender=row["gender"],
-                breed=row["breed"],
-                rescue_status=row["rescue_status"],
-                description=row["description"],
-                discovered_date=discovered
-            )
+                    cat_id=row["cat_id"],
+                    name=row["name"],
+                    location=row["location"],
+                    latitude=float(row["latitude"]),
+                    longitude=float(row["longitude"]),
+                    health_status=row["health_status"],
+                    age=row["age"],
+                    gender=row["gender"],
+                    breed=row["breed"],
+                    rescue_status=row["rescue_status"],
+                    description=row["description"],
+                    discovered_date=discovered
+                )
             db.add(cat)
         await db.commit()
         print(f"已初始化 {len(cat_df)} 条猫咪模拟数据")
@@ -147,6 +148,46 @@ async def seed_database(db):
             db.add(point)
         await db.commit()
         print(f"已初始化 {len(points_df)} 条救助点模拟数据")
+
+    count_result3 = await db.execute(select(func.count(RescueRoute.id)))
+    route_count = count_result3.scalar_one()
+    if route_count == 0:
+        sample_routes = [
+            RescueRoute(
+                route_name="朝阳片区原始路线",
+                total_distance=28700.0,
+                total_duration=57.4,
+                point_count=5,
+                optimized=False,
+                duplicate_coverage=0.35,
+                detour_ratio=1.42,
+                route_data=None,
+            ),
+            RescueRoute(
+                route_name="朝阳片区优化路线",
+                total_distance=18300.0,
+                total_duration=36.6,
+                point_count=5,
+                optimized=True,
+                duplicate_coverage=0.08,
+                detour_ratio=1.12,
+                route_data=None,
+            ),
+            RescueRoute(
+                route_name="海淀-西城环线诊断路线",
+                total_distance=42500.0,
+                total_duration=85.0,
+                point_count=6,
+                optimized=True,
+                duplicate_coverage=0.15,
+                detour_ratio=1.28,
+                route_data=None,
+            ),
+        ]
+        for r in sample_routes:
+            db.add(r)
+        await db.commit()
+        print(f"已初始化 {len(sample_routes)} 条救助路线模拟数据")
 
 
 if __name__ == "__main__":

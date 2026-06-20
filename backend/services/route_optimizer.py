@@ -111,5 +111,89 @@ class RouteOptimizerService:
         await db.commit()
         return True
 
+    @staticmethod
+    def _efficiency_score(route: "RescueRoute") -> float:
+        dup = float(route.duplicate_coverage or 0.0)
+        detour = float(route.detour_ratio or 1.0)
+        score = max(0.0, 100.0 - dup * 100 - max(0.0, (detour - 1.0)) * 50)
+        return round(score, 1)
+
+    async def compare_routes(self, db: AsyncSession, route_id_a: int, route_id_b: int) -> Dict[str, Any]:
+        route_a = await self.get_route_by_id(db, route_id_a)
+        route_b = await self.get_route_by_id(db, route_id_b)
+        if not route_a or not route_b:
+            missing = [str(x) for x in [route_id_a, route_id_b] if not (route_a if x == route_id_a else route_b)]
+            raise ValueError(f"路线不存在: {', '.join(missing)}")
+
+        def build(route: "RescueRoute") -> Dict[str, Any]:
+            return {
+                "id": route.id,
+                "route_id": route.id,
+                "route_name": route.route_name,
+                "total_distance": float(route.total_distance or 0.0),
+                "total_duration": float(route.total_duration or 0.0),
+                "point_count": int(route.point_count or 0),
+                "optimized": bool(route.optimized),
+                "duplicate_coverage": float(route.duplicate_coverage or 0.0),
+                "detour_ratio": max(1.0, float(route.detour_ratio or 1.0)),
+                "efficiency_score": self._efficiency_score(route),
+                "route_data": None,
+                "created_at": route.created_at,
+            }
+
+        ra = build(route_a)
+        rb = build(route_b)
+        metrics = [
+            {
+                "key": "total_distance",
+                "label": "总距离(km)",
+                "value_a": round(ra["total_distance"] / 1000, 3),
+                "value_b": round(rb["total_distance"] / 1000, 3),
+                "unit": "km",
+                "lower_better": True,
+            },
+            {
+                "key": "total_duration",
+                "label": "总耗时(min)",
+                "value_a": round(ra["total_duration"], 1),
+                "value_b": round(rb["total_duration"], 1),
+                "unit": "min",
+                "lower_better": True,
+            },
+            {
+                "key": "point_count",
+                "label": "救助点数",
+                "value_a": ra["point_count"],
+                "value_b": rb["point_count"],
+                "unit": "个",
+                "lower_better": False,
+            },
+            {
+                "key": "duplicate_coverage",
+                "label": "重复覆盖率(%)",
+                "value_a": round(ra["duplicate_coverage"] * 100, 2),
+                "value_b": round(rb["duplicate_coverage"] * 100, 2),
+                "unit": "%",
+                "lower_better": True,
+            },
+            {
+                "key": "detour_ratio",
+                "label": "绕行系数",
+                "value_a": round(ra["detour_ratio"], 3),
+                "value_b": round(rb["detour_ratio"], 3),
+                "unit": "",
+                "lower_better": True,
+            },
+            {
+                "key": "efficiency_score",
+                "label": "效率评分",
+                "value_a": ra["efficiency_score"],
+                "value_b": rb["efficiency_score"],
+                "unit": "分",
+                "lower_better": False,
+            },
+        ]
+        return {"route_a": ra, "route_b": rb, "metrics": metrics}
+
 
 route_optimizer_service = RouteOptimizerService()

@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 from data.database import get_db
 from schemas.routes import (
     RescuePointRequest, RescuePointResponse,
     RouteOptimizeRequest, OptimizedRouteResponse,
-    RouteSaveRequest, RouteResponse, RouteListResponse
+    RouteSaveRequest, RouteResponse, RouteListResponse, RouteCompareResponse
 )
 from services.route_optimizer import route_optimizer_service
 
@@ -70,6 +70,18 @@ async def list_routes(
     db: AsyncSession = Depends(get_db)
 ):
     return await route_optimizer_service.get_all_routes(db, page, page_size)
+
+
+@router.get("/compare", response_model=RouteCompareResponse)
+async def compare_routes(
+    route_a: int = Query(..., description="第一条路线ID"),
+    route_b: int = Query(..., description="第二条路线ID"),
+    db: AsyncSession = Depends(get_db)
+):
+    try:
+        return await route_optimizer_service.compare_routes(db, route_a, route_b)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.get("/{route_id}", response_model=RouteResponse)

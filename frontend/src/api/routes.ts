@@ -29,6 +29,12 @@ export const routesApi = {
     return request.get<any, RouteListResponse>('/routes', { params: { page, page_size } })
   },
 
+  compareRoutes(routeA: number, routeB: number) {
+    return request.get<any, import('@/types').RouteCompareResponse>('/routes/compare', {
+      params: { route_a: routeA, route_b: routeB },
+    })
+  },
+
   getRoute(id: number) {
     return request.get<any, RouteItem>(`/routes/${id}`)
   },

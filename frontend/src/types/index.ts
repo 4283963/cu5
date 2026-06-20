@@ -188,6 +188,7 @@ export interface OptimizedRoute {
   optimized: boolean
   duplicate_coverage: number
   detour_ratio: number
+  original_points: RoutePoint[]
   ordered_points: RoutePoint[]
   legs: RouteLeg[]
   warnings: string[]
@@ -209,4 +210,19 @@ export interface RouteItem {
 export interface RouteListResponse {
   total: number
   routes: RouteItem[]
+}
+
+export interface CompareMetric {
+  key: string
+  label: string
+  value_a: number
+  value_b: number
+  unit: string
+  lower_better: boolean
+}
+
+export interface RouteCompareResponse {
+  route_a: RouteItem & { efficiency_score: number }
+  route_b: RouteItem & { efficiency_score: number }
+  metrics: CompareMetric[]
 }

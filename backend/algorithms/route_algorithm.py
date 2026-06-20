@@ -194,6 +194,17 @@ class RouteOptimizerFacade:
         all_points.extend(points)
         if end_point is not None and (start_point is None or start_point.get("name") != end_point.get("name")):
             fixed_suffix.append(end_point)
+        original_ordered = fixed_prefix + all_points + fixed_suffix
+        original_points_with_seq = []
+        for idx, p in enumerate(original_ordered):
+            original_points_with_seq.append({
+                "point_id": p.get("point_id"),
+                "name": p["name"],
+                "latitude": p["latitude"],
+                "longitude": p["longitude"],
+                "sequence": idx,
+                "distance_from_previous": None,
+            })
         if not all_points:
             ordered_points = fixed_prefix + fixed_suffix
         else:
@@ -233,6 +244,7 @@ class RouteOptimizerFacade:
             "total_duration": total_duration,
             "point_count": len(ordered_points),
             "ordered_points": ordered_with_seq,
+            "original_points": original_points_with_seq,
             "legs": legs,
             "duplicate_coverage": dup_info["coverage_ratio"],
             "detour_ratio": detour_info["detour_ratio"],
